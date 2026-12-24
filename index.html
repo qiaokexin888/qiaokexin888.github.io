@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="数学闯关">
+<meta name="theme-color" content="#4a90d9">
+<title>数学闯关积分奖励</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#dff1ff,#fff7e6);color:#243447;min-height:100vh}
+#app{max-width:560px;margin:0 auto;padding:14px 14px 90px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(60,110,180,.14);margin-bottom:14px}
+h1{font-size:26px;margin:6px 0}h2{font-size:20px;margin:4px 0 12px}h3{margin:14px 0 8px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:18px;font-weight:700;background:#4a90d9;color:#fff;margin:10px 0;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.orange{background:#ff9f2e}.btn.green{background:#35b26f}.btn.gray{background:#e8eef5;color:#43536a}
+.btn.small{width:auto;display:inline-block;padding:9px 16px;font-size:15px;margin:4px}
+input,select{width:100%;padding:13px;font-size:18px;border:2px solid #cfdeee;border-radius:12px;margin:6px 0 12px;background:#fff}
+label{font-weight:700}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{background:#fff;border-radius:999px;padding:7px 13px;font-weight:800;box-shadow:0 2px 8px rgba(60,110,180,.15);white-space:nowrap}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.level{background:#fff;border-radius:16px;padding:14px;box-shadow:0 3px 10px rgba(60,110,180,.13);cursor:pointer;border:3px solid transparent}
+.level.locked{opacity:.45}
+.level .ic{font-size:30px}.level .nm{font-weight:800;margin:4px 0}.stars{color:#ffb400;letter-spacing:2px}
+.qtext{font-size:21px;line-height:1.65;font-weight:600}
+.progress{height:12px;background:#e8eef5;border-radius:99px;overflow:hidden;margin:10px 0}
+.progress>div{height:100%;background:linear-gradient(90deg,#35b26f,#8ed081);transition:width .3s}
+.feedback{border-radius:12px;padding:13px;line-height:1.6;margin:12px 0;display:none}
+.feedback.bad{background:#fff1e5;color:#8a4b00;display:block}
+.feedback.good{background:#e7f8ee;color:#116b3a;display:block}
+.feedback.info{background:#eaf3ff;color:#1d4e89;display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eef2f7}
+.row:last-child{border-bottom:0}
+.muted{color:#718096;font-size:14px;line-height:1.6}
+.big{font-size:34px;font-weight:900}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -2px 14px rgba(0,0,0,.1);display:flex;z-index:9}
+.nav button{flex:1;border:0;background:#fff;padding:10px 2px 12px;font-size:13px;font-weight:700;color:#5a6b82;cursor:pointer}
+.nav button.on{color:#4a90d9}
+.nav .nic{display:block;font-size:21px}
+.badgegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center}
+.badge{padding:9px 2px;border-radius:12px;background:#f4f8fc;font-size:11px}
+.badge.off{opacity:.35;filter:grayscale(1)}
+.badge .bic{font-size:24px;display:block}
+.confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:99;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.7}}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}
+.keypad button{padding:15px;font-size:22px;font-weight:800;border:0;border-radius:13px;background:#eef5fc;cursor:pointer}
+.keypad button:active{background:#d7e9fa}
+#ansView{font-size:30px;font-weight:900;text-align:center;min-height:48px;border:2px dashed #b9d2ec;border-radius:13px;padding:6px;background:#fbfdff}
+</style>
+</head>
+<body>
+<div style="max-width:560px;margin:10px auto 0;padding:10px 14px;background:#fff3d6;border:1px solid #ffd98a;border-radius:12px;color:#7a5410;font-size:14px;line-height:1.5;text-align:center">试用版 · 正式版可按孩子科目、年级和弱项定制<br>进度保存在本机浏览器，清理浏览器数据会丢失</div>
+<div id="app"></div>
+<nav class="nav" id="nav" style="display:none"></nav>
+<script>
+"use strict";
+/* ================= CONFIG 定制区（每位客户改这里） =================
+   孩子昵称：留空则首次打开由家长填写；填好则预置。
+   年级：3 或 4，留空(0)则首次打开由家长选择。
+   预置奖励：名称 + 所需积分，可增删改。
+   标题：软件显示名称。改完保存，把文件发给家长即可。 */
+const CONFIG = {
+  title: "数学闯关积分奖励",
+  childName: "",
+  grade: 0,
+  rewards: [
+    { name: "多看20分钟动画片", cost: 100 },
+    { name: "选一本喜欢的书", cost: 150 },
+    { name: "周末去公园玩", cost: 300 },
+    { name: "心愿大奖（家长填写）", cost: 500 }
+  ]
+};
+/* ================= CONFIG 结束 ================= */
+
+const STORE_KEY = "mathQuestLocalV1";
+function defaultState(){
+  return {
+    setupDone:false, childName:CONFIG.childName||"", grade:CONFIG.grade||3, pin:"",
+    points:0, totalEarned:0,
+    levels:{},            // {关卡号:{stars,bestPoints,correct,total,passed}}
+    daily:{lastDate:"",streak:0,doneDates:{}},
+    wrongBook:[],         // {q,ans,hint,exp,level}
+    rewards:JSON.parse(JSON.stringify(CONFIG.rewards)).map((r,i)=>({id:"r"+i,name:r.name,cost:r.cost})),
+    redemptions:[],       // {id,rewardName,cost,status,ts}
+    badges:{}, pinFails:0, pinLockUntil:0, sessions:0, mastered:0
+  };
+}
+let S;
+try{ S = JSON.parse(localStorage.getItem(STORE_KEY)) || defaultState(); }
+catch(e){ S = defaultState(); }
+if(!S.levels) S = Object.assign(defaultState(), S);
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+
+/* ---------- 音效（WebAudio，无外部资源） ---------- */
+let AC=null;
+function beep(freq,dur,type){
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(.16,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+dur);
+  }catch(e){}
+}
+function sndGood(){ beep(660,.15); setTimeout(()=>beep(880,.2),120); }
+function sndBad(){ beep(220,.25,"triangle"); }
+function sndWin(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*140)); }
+function confetti(){
+  const colors=["#ff9f2e","#4a90d9","#35b26f","#ff5d8f","#ffd23e"];
+  for(let i=0;i<50;i++){
+    const d=document.createElement("div"); d.className="confetti";
+    d.style.left=Math.random()*100+"vw";
+    d.style.background=colors[i%colors.length];
+    d.style.animationDelay=(Math.random()*.5)+"s";
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),3000);
+  }
+}
+
+/* ---------- 出题引擎：12关 × 每关6模板 ---------- */
+/* GEN_START */
+function R(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+function P(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function T(q,ans,hint,exp){ return {q:q,ans:ans,hint:hint,exp:exp+"答案是"+ans+"。"}; }
+const LEVELS=[
+{name:"加减法小达人",icon:"➕",templates:[
+ g=>{const rem=R(40,180),bor=R(50,200);return T("图书馆有"+(rem+bor)+"本书，借出"+bor+"本，还剩多少本？",rem,"用总本数减去借出的本数。","还剩 "+(rem+bor)+"-"+bor+"="+rem+" 本。");},
+ g=>{const a=R(120,480)*(g===4?2:1),b=R(60,300);return T("学校原来有"+a+"名学生，这学期转来"+b+"名，现在有多少名学生？",a+b,"把原来的和转来的加起来。","现在有 "+a+"+"+b+"="+(a+b)+" 名。");},
+ g=>{const f=R(3,15),bk=R(4,16);return T("小明排队买票，他前面有"+f+"人，后面有"+bk+"人，这一队一共有多少人？",f+bk+1,"别忘了把小明自己也算上。","一共 "+f+"+"+bk+"+1="+(f+bk+1)+" 人。");},
+ g=>{const a=R(80,400),d=R(20,150);return T("小红有"+(a+d)+"张贴纸，小刚有"+a+"张，小红比小刚多多少张？",d,"用多的减去少的。","多 "+(a+d)+"-"+a+"="+d+" 张。");},
+ g=>{const rem=R(30,200),used=R(40,250);return T("一盒彩笔有"+(rem+used)+"支，用掉了"+used+"支，还剩多少支？",rem,"总数减去用掉的。","还剩 "+(rem+used)+"-"+used+"="+rem+" 支。");},
+ g=>{const a=R(150,450),b=R(150,450);return T("三年级有"+a+"人，四年级有"+b+"人，两个年级一共有多少人？",a+b,"把两个年级人数相加。","一共 "+a+"+"+b+"="+(a+b)+" 人。");}
+]},
+{name:"乘法小能手",icon:"✖️",templates:[
+ g=>{const a=R(3,9),b=R(4,9)*(g===4?2:1);return T("每盒有"+a+"块橡皮，"+b+"盒一共有多少块？",a*b,"每盒数量乘盒数。","一共 "+a+"×"+b+"="+(a*b)+" 块。");},
+ g=>{const a=R(4,12),b=R(4,9);return T("教室里每排坐"+a+"名同学，坐了"+b+"排，一共坐了多少名同学？",a*b,"每排人数乘排数。","一共 "+a+"×"+b+"="+(a*b)+" 名。");},
+ g=>{const a=R(6,25),b=R(3,8);return T("一本练习册"+a+"元，买"+b+"本要多少元？",a*b,"单价乘数量等于总价。","要 "+a+"×"+b+"="+(a*b)+" 元。");},
+ g=>{const a=R(12,60);return T("小华每天跳绳"+a+"下，3天一共跳多少下？",a*3,"每天的数量乘天数。","一共 "+a+"×3="+(a*3)+" 下。");},
+ g=>{const a=R(5,30);return T("一辆公交车每趟载客"+a+"人，一周7天每天跑1趟，一共载客多少人次？",a*7,"每趟人数乘天数。","一共 "+a+"×7="+(a*7)+" 人次。");},
+ g=>{const a=R(11,45),b=R(3,9);return T("每箱装"+a+"个苹果，"+b+"箱一共装多少个苹果？",a*b,"每箱个数乘箱数。","一共 "+a+"×"+b+"="+(a*b)+" 个。");}
+]},
+{name:"除法分一分",icon:"➗",templates:[
+ g=>{const a=R(3,9),b=R(4,12);return T("把"+(a*b)+"块糖平均分给"+a+"个小朋友，每人分到多少块？",b,"总数除以人数。","每人 "+(a*b)+"÷"+a+"="+b+" 块。");},
+ g=>{const a=R(4,9),b=R(5,15);return T("有"+(a*b)+"名同学做游戏，每组"+a+"人，可以分成多少组？",b,"总人数除以每组人数。","可以分 "+(a*b)+"÷"+a+"="+b+" 组。");},
+ g=>{const a=R(3,8),b=R(6,20);return T("妈妈买了"+(a*b)+"个橘子，平均装进"+a+"个袋子，每袋装多少个？",b,"总数除以袋子数。","每袋 "+(a*b)+"÷"+a+"="+b+" 个。");},
+ g=>{const a=R(4,9),b=R(3,10),r=R(1,a-1);return T("有"+(a*b+r)+"支铅笔，每"+a+"支装一盒，最多能装满多少盒？",b,"看总数里有几个"+a+"，剩下的不够一盒。",(a*b+r)+"÷"+a+"="+b+" 盒还剩 "+r+" 支，最多装满 "+b+" 盒。");},
+ g=>{const b=R(15,90);return T("一根绳子长"+(b*2)+"米，对折后每段长多少米？",b,"对折就是平均分成2份。","每段 "+(b*2)+"÷2="+b+" 米。");},
+ g=>{const a=R(5,15),b=R(3,9);return T("一本书有"+(a*b)+"页，小明每天看"+a+"页，多少天能看完？",b,"总页数除以每天看的页数。","需要 "+(a*b)+"÷"+a+"="+b+" 天。");}
+]},
+{name:"购物小管家",icon:"🛒",templates:[
+ g=>{const a=R(2,9),b=R(2,6),ch=R(1,20);return T("一支钢笔"+a+"元，买"+b+"支，付给售货员"+(a*b+ch)+"元，应找回多少元？",ch,"先算买钢笔花了多少钱，再用付的钱减去花的钱。","钢笔共 "+a+"×"+b+"="+(a*b)+" 元，找回 "+(a*b+ch)+"-"+(a*b)+"="+ch+" 元。");},
+ g=>{const a=R(3,15),b=R(2,9);return T("一个文具盒"+a+"元，买"+b+"个一共要多少元？",a*b,"单价乘数量。","一共 "+a+"×"+b+"="+(a*b)+" 元。");},
+ g=>{const a=R(2,12),b=R(3,9);return T("买"+b+"个同样的玩具一共花了"+(a*b)+"元，每个玩具多少元？",a,"总价除以数量等于单价。","每个 "+(a*b)+"÷"+b+"="+a+" 元。");},
+ g=>{const a=R(3,10),b=R(3,12);return T("一包饼干"+a+"元，"+(a*b)+"元能买多少包饼干？",b,"总钱数除以每包价钱。","能买 "+(a*b)+"÷"+a+"="+b+" 包。");},
+ g=>{const a=R(15,80),b=R(10,60);return T("一件上衣"+a+"元，一条裤子"+b+"元，买一套要多少元？",a+b,"把上衣和裤子的价钱加起来。","一共 "+a+"+"+b+"="+(a+b)+" 元。");},
+ g=>{const cost=R(20,90),rem=R(5,50);return T("小丽带了"+(cost+rem)+"元，买书花了"+cost+"元，还剩多少元？",rem,"带的钱减去花掉的钱。","还剩 "+(cost+rem)+"-"+cost+"="+rem+" 元。");}
+]},
+{name:"图形小工匠",icon:"📐",templates:[
+ g=>{const a=R(5,20),b=R(3,15);return T("一个长方形长"+a+"厘米，宽"+b+"厘米，它的周长是多少厘米？",(a+b)*2,"长方形周长等于（长+宽）×2。","周长 ("+a+"+"+b+")×2="+((a+b)*2)+" 厘米。");},
+ g=>{const a=R(4,15),b=R(3,12);return T("一块长方形菜地长"+a+"米，宽"+b+"米，面积是多少平方米？",a*b,"长方形面积等于长乘宽。","面积 "+a+"×"+b+"="+(a*b)+" 平方米。");},
+ g=>{const a=R(3,18);return T("一个正方形边长"+a+"分米，它的周长是多少分米？",a*4,"正方形周长等于边长乘4。","周长 "+a+"×4="+(a*4)+" 分米。");},
+ g=>{const a=R(3,15);return T("一块正方形手帕边长"+a+"厘米，面积是多少平方厘米？",a*a,"正方形面积等于边长乘边长。","面积 "+a+"×"+a+"="+(a*a)+" 平方厘米。");},
+ g=>{const a=R(6,20),b=R(3,12);return T("一个长方形周长是"+((a+b)*2)+"米，宽是"+b+"米，长是多少米？",a,"先用周长除以2得到长加宽，再减去宽。","长加宽 "+((a+b)*2)+"÷2="+(a+b)+" 米，长 "+(a+b)+"-"+b+"="+a+" 米。");},
+ g=>{const a=R(8,25),b=R(4,15);return T("靠墙围一个长方形鸡圈，长"+a+"米靠墙不用围，宽"+b+"米，篱笆一共要多少米？",a+b*2,"篱笆是1条长加2条宽。","篱笆 "+a+"+"+b+"×2="+(a+b*2)+" 米。");}
+]},
+{name:"时间小主人",icon:"🕐",templates:[
+ g=>{const a=R(8,10);return T("小明晚上"+a+"点睡觉，第二天早上7点起床，他睡了多少小时？",12-a+7,"先算晚上睡到12点有几小时，再加上早上7小时。","晚上睡 "+(12-a)+" 小时，加上早上7小时，一共 "+(12-a)+"+7="+(12-a+7)+" 小时。");},
+ g=>{const a=R(7,15),d=R(2,6);return T("图书馆上午"+a+"点开门，下午"+(a+d-12>0?(a+d-12):a+d)+"点关门（24时记时是"+(a+d)+"点），一天开放多少小时？",d,"关门时间减去开门时间。","开放 "+(a+d)+"-"+a+"="+d+" 小时。");},
+ g=>{const a=R(2,9);return T(a+"小时等于多少分钟？",a*60,"1小时是60分钟。",a+"×60="+(a*60)+" 分钟。");},
+ g=>{const a=R(2,8);return T(a+"个星期有多少天？",a*7,"1个星期是7天。",a+"×7="+(a*7)+" 天。");},
+ g=>{const a=R(2,8),d=R(20,55);return T("一节课从"+a+"点整开始，上了"+d+"分钟，下课时是"+a+"点多少分？只填分钟数。",d,"开始是整点，过了多少分钟就是多少分。","下课是"+a+"点"+d+"分，分钟数是"+d+"。");},
+ g=>{const a=R(7,12),b=R(3,10);return T("小红今年"+a+"岁，"+b+"年后她多少岁？",a+b,"今年年龄加上年数。",b+"年后 "+a+"+"+b+"="+(a+b)+" 岁。");}
+]},
+{name:"倍数小侦探",icon:"🔍",templates:[
+ g=>{const a=R(4,30),b=R(2,9);return T(a+"的"+b+"倍是多少？",a*b,"求一个数的几倍用乘法。",a+"×"+b+"="+(a*b)+"。");},
+ g=>{const a=R(5,40),b=R(2,8);return T("果园里有苹果树"+a+"棵，梨树的棵数是苹果树的"+b+"倍，梨树有多少棵？",a*b,"苹果树棵数乘倍数。","梨树 "+a+"×"+b+"="+(a*b)+" 棵。");},
+ g=>{const a=R(4,30),b=R(2,9);return T("大象重"+(a*b)+"千克，是小牛体重的"+b+"倍，小牛重多少千克？",a,"大象体重除以倍数。","小牛 "+(a*b)+"÷"+b+"="+a+" 千克。");},
+ g=>{const a=R(6,40),b=R(2,6);return T("鸡有"+a+"只，鸭的只数是鸡的"+b+"倍，鸡和鸭一共有多少只？",a+a*b,"先算鸭有多少只，再相加。","鸭 "+a+"×"+b+"="+(a*b)+" 只，一共 "+a+"+"+(a*b)+"="+(a+a*b)+" 只。");},
+ g=>{const a=R(5,30),b=R(3,8);return T("红花比黄花多"+(a*(b-1))+"朵，红花朵数是黄花的"+b+"倍，黄花有多少朵？",a,"多出的朵数对应"+(b-1)+"倍。","黄花 "+(a*(b-1))+"÷"+(b-1)+"="+a+" 朵。");},
+ g=>{const a=R(3,15),b=R(2,6),c=R(2,20);return T("小刚有"+a+"颗星，小丽的星数比小刚的"+b+"倍多"+c+"颗，小丽有多少颗？",a*b+c,"先算小刚星数的"+b+"倍，再加"+c+"。","小丽 "+a+"×"+b+"+"+c+"="+(a*b+c)+" 颗。");}
+]},
+{name:"两步应用题",icon:"🧩",templates:[
+ g=>{const a=R(3,12),b=R(2,8),c=R(5,40);return T("买"+b+"支铅笔，每支"+a+"元，又买了一个"+c+"元的书包，一共花了多少元？",a*b+c,"先算铅笔多少钱，再加上书包的钱。","一共 "+a+"×"+b+"+"+c+"="+(a*b+c)+" 元。");},
+ g=>{const a=R(4,15),b=R(2,7),rem=R(5,60);return T("妈妈带了"+(a*b+rem)+"元，买"+b+"千克苹果，每千克"+a+"元，还剩多少元？",rem,"先算苹果花了多少钱，再用带的钱减去。","苹果 "+a+"×"+b+"="+(a*b)+" 元，还剩 "+(a*b+rem)+"-"+(a*b)+"="+rem+" 元。");},
+ g=>{const a=R(5,20),b=R(3,9),c=R(2,15);return T("每组有"+a+"名同学，"+b+"组做操，又来了"+c+"名同学，现在一共有多少名？",a*b+c,"先算原来有多少名，再加上新来的。","一共 "+a+"×"+b+"+"+c+"="+(a*b+c)+" 名。");},
+ g=>{const a=R(20,90),d=R(2,20)*2;return T("小明两次测验分别得了"+a+"分和"+(a+d)+"分，平均每次得多少分？",a+d/2,"两次分数相加再除以2。","平均 ("+a+"+"+(a+d)+")÷2="+(a+d/2)+" 分。");},
+ g=>{const a=R(6,20),b=R(3,8),rem=R(10,80);return T("一本书有"+(a*b+rem)+"页，小华每天看"+a+"页，看了"+b+"天，还剩多少页没看？",rem,"先算看了多少页，再用总页数减去。","看了 "+a+"×"+b+"="+(a*b)+" 页，还剩 "+(a*b+rem)+"-"+(a*b)+"="+rem+" 页。");},
+ g=>{const a=R(8,20),b=R(4,10),e=R(1,20);return T("礼堂每排有"+a+"个座位，共"+b+"排，开会时空了"+e+"个座位，来了多少人？",a*b-e,"先算座位总数，再减去空座位。","来了 "+a+"×"+b+"-"+e+"="+(a*b-e)+" 人。");}
+]},
+{name:"归一归总",icon:"⚖️",templates:[
+ g=>{const a=R(2,12),b=R(3,8),c=R(4,12);return T("买"+b+"个同样的杯子花了"+(a*b)+"元，买"+c+"个这样的杯子要多少元？",a*c,"先算每个杯子多少钱，再乘个数。","每个 "+(a*b)+"÷"+b+"="+a+" 元，"+c+"个要 "+a+"×"+c+"="+(a*c)+" 元。");},
+ g=>{const a=R(4,15),b=R(2,5)*2;return T("工人修一条路，每天修"+a+"米，"+b+"天修完。如果每天修"+(a*2)+"米，多少天能修完？",b/2,"先算路的总长，再除以每天修的米数。","路长 "+a+"×"+b+"="+(a*b)+" 米，每天修"+(a*2)+"米，需要 "+(a*b)+"÷"+(a*2)+"="+(b/2)+" 天。");},
+ g=>{const a=R(4,12),b=R(2,5)*2;return T("每盒装"+a+"块月饼，"+b+"盒的月饼如果每盒装"+(a*2)+"块，可以装多少盒？",b/2,"先算月饼总数，再除以每盒块数。","月饼共 "+a+"×"+b+"="+(a*b)+" 块，可以装 "+(a*b)+"÷"+(a*2)+"="+(b/2)+" 盒。");},
+ g=>{const a=R(40,90),b=R(2,6);return T("一辆汽车每小时行"+a+"千米，"+b+"小时行多少千米？",a*b,"速度乘时间等于路程。","行了 "+a+"×"+b+"="+(a*b)+" 千米。");},
+ g=>{const a=R(3,10),b=R(4,12),c=R(2,8);return T(a+"只小鸡"+b+"天吃饲料"+(a*b*c)+"千克，平均每只小鸡每天吃多少千克？",c,"总饲料除以只数再除以天数。","每只每天 "+(a*b*c)+"÷"+a+"÷"+b+"="+c+" 千克。");},
+ g=>{const a=R(5,18),b=R(3,9),c=R(4,12);return T("小明"+b+"天读了"+(a*b)+"页书，照这样读，"+c+"天能读多少页？",a*c,"先算每天读多少页，再乘天数。","每天 "+(a*b)+"÷"+b+"="+a+" 页，"+c+"天读 "+a+"×"+c+"="+(a*c)+" 页。");}
+]},
+{name:"排队与植树",icon:"🌳",templates:[
+ g=>{const d=R(3,12),a=R(3,9);return T("一条小路长"+(a*d)+"米，每隔"+a+"米种一棵树，两端都种，一共种多少棵？",d+1,"间隔数加1就是棵数。","间隔 "+(a*d)+"÷"+a+"="+d+" 个，种 "+d+"+1="+(d+1)+" 棵。");},
+ g=>{const d=R(3,12),a=R(3,9);return T("一条小路长"+(a*d)+"米，每隔"+a+"米种一棵树，只种一端，一共种多少棵？",d,"只种一端，棵数等于间隔数。","间隔 "+(a*d)+"÷"+a+"="+d+" 个，种 "+d+" 棵。");},
+ g=>{const f=R(3,12),bk=R(3,12),mid=R(2,10);return T("同学们排成一队，从前面数小明排第"+(f+1)+"，从后面数他排第"+(bk+1)+"，这一队有多少人？",f+bk+1,"前面人数加后面人数再加小明自己。","一共 "+f+"+"+bk+"+1="+(f+bk+1)+" 人。");},
+ g=>{const h=R(8,20),r=R(2,h-2);return T("笼子里有鸡和兔共"+h+"只，数一数有"+(2*(h-r)+4*r)+"条腿，兔有多少只？",r,"假设全是鸡，腿会少一些，少的部分每只兔补2条。","假设全是鸡有 "+(2*h)+" 条腿，实际多 "+(2*(h-r)+4*r-2*h)+" 条，兔有 "+(2*(h-r)+4*r-2*h)+"÷2="+r+" 只。");},
+ g=>{const n=R(4,15),a=R(3,8),extra=R(2,10);return T("把一堆糖分给小朋友，每人"+a+"块，还剩"+extra+"块；每人"+(a+1)+"块，正好分完。一共有多少个小朋友？",extra,"每人多分1块，正好把剩下的"+extra+"块分完。","小朋友有 "+extra+"÷1="+extra+" 个。");},
+ g=>{const a=R(3,10),b=R(8,20);return T("小明从1楼走到"+a+"楼，每上一层楼走"+b+"级台阶，一共走多少级台阶？",(a-1)*b,"从1楼到"+a+"楼要上"+(a-1)+"层。","一共 ("+a+"-1)×"+b+"="+((a-1)*b)+" 级。");}
+]},
+{name:"单位换算",icon:"📏",templates:[
+ g=>{const a=R(2,15);return T(a+"千米等于多少米？",a*1000,"1千米是1000米。",a+"×1000="+(a*1000)+" 米。");},
+ g=>{const a=R(2,20);return T(a+"千克等于多少克？",a*1000,"1千克是1000克。",a+"×1000="+(a*1000)+" 克。");},
+ g=>{const a=R(3,30);return T(a+"元等于多少角？",a*10,"1元是10角。",a+"×10="+(a*10)+" 角。");},
+ g=>{const a=R(1,9),b=R(5,90);return T(a+"米"+b+"厘米等于多少厘米？",a*100+b,"先把米换成厘米，再加上厘米数。",a+"米="+ (a*100) +"厘米，一共 "+(a*100)+"+"+b+"="+(a*100+b)+" 厘米。");},
+ g=>{const a=R(2,12);return T("一头大象重"+a+"吨，等于多少千克？",a*1000,"1吨是1000千克。",a+"×1000="+(a*1000)+" 千克。");},
+ g=>{const a=R(1,6),b=R(5,55);return T(a+"小时"+b+"分钟等于多少分钟？",a*60+b,"先把小时换成分钟，再加上分钟数。",a+"小时="+(a*60)+"分钟，一共 "+(a*60)+"+"+b+"="+(a*60+b)+" 分钟。");}
+]},
+{name:"综合大挑战",icon:"🏆",templates:[
+ g=>{const a=R(4,15),b=R(2,6),c=R(5,40),ch=R(1,30);return T("买"+b+"个笔记本，每个"+a+"元，又买了一支"+c+"元的钢笔，付"+(a*b+c+ch)+"元，应找回多少元？",ch,"先算一共花了多少钱，再用付的钱减去。","共花 "+a+"×"+b+"+"+c+"="+(a*b+c)+" 元，找回 "+(a*b+c+ch)+"-"+(a*b+c)+"="+ch+" 元。");},
+ g=>{const a=R(30,90),b=R(2,7);return T("一辆车"+b+"小时行了"+(a*b)+"千米，平均每小时行多少千米？",a,"路程除以时间等于速度。","每小时 "+(a*b)+"÷"+b+"="+a+" 千米。");},
+ g=>{const a=R(8,20),b=R(5,12),s=R(2,5);return T("一块长方形地长"+a+"米，宽"+b+"米，中间挖一个边长"+s+"米的正方形水池，剩下的面积是多少平方米？",a*b-s*s,"长方形面积减去正方形水池面积。","剩下 "+a+"×"+b+"-"+s+"×"+s+"="+(a*b-s*s)+" 平方米。");},
+ g=>{const a=R(8,40),b=R(2,6),c=R(3,a*b-5);return T("图书角有故事书"+a+"本，科技书是故事书的"+b+"倍，漫画书比科技书少"+c+"本，漫画书有多少本？",a*b-c,"先算科技书有多少本，再减去少的本数。","科技书 "+a+"×"+b+"="+(a*b)+" 本，漫画书 "+(a*b)+"-"+c+"="+(a*b-c)+" 本。");},
+ g=>{const a=R(6,30);return T("一筐苹果有"+(a*4)+"个，卖出它的一半后，又卖出剩下的一半，还剩多少个？",a,"每次卖出一半，剩下的是原来的一半的一半。","第一次卖出后剩 "+(a*2)+" 个，第二次卖出后剩 "+a+" 个。");},
+ g=>{const c=R(6,12),d=R(20,35);return T("儿子今年"+c+"岁，爸爸比儿子大"+d+"岁，多少年后爸爸的年龄是儿子的2倍？",d-c,"年龄差不变，那时儿子年龄正好等于年龄差。","那时儿子 "+d+" 岁，还需要 "+d+"-"+c+"="+(d-c)+" 年。");}
+]}
+];
+function genQuestion(levelIdx, grade){
+  const lv=LEVELS[levelIdx];
+  const ti=Math.floor(Math.random()*lv.templates.length);
+  const q=lv.templates[ti](grade);
+  q.level=levelIdx; q.template=ti;
+  return q;
+}
+/* GEN_END */
+
+/* ---------- 徽章 ---------- */
+const BADGES=[
+ {id:"first",icon:"🌱",name:"初次闯关",test:()=>S.sessions>=1},
+ {id:"pass3",icon:"⭐",name:"连过3关",test:()=>passedCount()>=3},
+ {id:"pass6",icon:"🌟",name:"连过6关",test:()=>passedCount()>=6},
+ {id:"pass12",icon:"👑",name:"全部通关",test:()=>passedCount()>=12},
+ {id:"star20",icon:"✨",name:"星星收藏家",test:()=>totalStars()>=20},
+ {id:"pts300",icon:"💰",name:"积分300",test:()=>S.totalEarned>=300},
+ {id:"pts1000",icon:"🏦",name:"积分1000",test:()=>S.totalEarned>=1000},
+ {id:"daily3",icon:"🔥",name:"连练3天",test:()=>S.daily.streak>=3},
+ {id:"daily7",icon:"🚀",name:"连练7天",test:()=>S.daily.streak>=7},
+ {id:"wrong5",icon:"🛠️",name:"错题克星",test:()=>S.mastered>=5}
+];
+function passedCount(){ return Object.values(S.levels).filter(l=>l.passed).length; }
+function totalStars(){ return Object.values(S.levels).reduce((a,l)=>a+(l.stars||0),0); }
+function checkBadges(){
+  let got=[];
+  BADGES.forEach(b=>{ if(!S.badges[b.id] && b.test()){ S.badges[b.id]=todayStr(); got.push(b); } });
+  return got;
+}
+function nextReward(){
+  const sorted=[...S.rewards].sort((a,b)=>a.cost-b.cost);
+  return sorted.find(r=>r.cost>S.points) || null;
+}
+
+/* ---------- 界面路由 ---------- */
+const app=document.getElementById("app"), nav=document.getElementById("nav");
+let view="home", session=null, parentAuthed=false;
+function render(){
+  document.title=CONFIG.title;
+  if(!S.setupDone){ nav.style.display="none"; renderSetup(); return; }
+  nav.style.display="flex";
+  const tabs=[["home","🏠","闯关"],["daily","📅","每日一练"],["wrong","📕","错题本"],["shop","🎁","奖励商店"],["parent","👨‍👩‍👧","家长中心"]];
+  nav.innerHTML=tabs.map(t=>'<button class="'+(view===t[0]?"on":"")+'" onclick="go(\''+t[0]+'\')"><span class="nic">'+t[1]+'</span>'+t[2]+'</button>').join("");
+  if(view==="home") renderHome();
+  else if(view==="daily") renderDaily();
+  else if(view==="wrong") renderWrong();
+  else if(view==="shop") renderShop();
+  else if(view==="parent") renderParent();
+  else if(view==="play") renderPlay();
+  else if(view==="result") renderResult();
+  window.scrollTo(0,0);
+}
+function go(v){ view=v; if(v!=="parent") parentAuthed=false; render(); }
+function header(){
+  const nr=nextReward();
+  return '<div class="topbar"><div><h1>'+esc(CONFIG.title)+'</h1><div class="muted">'+esc(S.childName)+' · '+(S.grade===4?"四年级":"三年级")+'</div></div>'+
+  '<div class="pill">🪙 '+S.points+' 分</div></div>'+
+  (nr?'<div class="card"><b>下一个奖励：'+esc(nr.name)+'</b><div class="progress"><div style="width:'+Math.min(100,Math.round(S.points/nr.cost*100))+'%"></div></div><div class="muted">还差 '+(nr.cost-S.points)+' 分，加油！</div></div>'
+      :'<div class="card"><b>🎉 积分已经够换所有奖励啦，去奖励商店看看吧！</b></div>');
+}
+
+/* ---------- 首次设置（家长） ---------- */
+function renderSetup(){
+  app.innerHTML='<div class="card"><h1>👋 欢迎来到'+esc(CONFIG.title)+'</h1>'+
+  '<p class="muted">第一次打开请家长先设置：填孩子昵称、选年级、设家长密码（PIN，4-6位数字），然后给孩子设好奖励，再把手机给孩子闯关。数据只保存在这台手机里。</p>'+
+  '<label>孩子昵称</label><input id="suName" maxlength="12" placeholder="比如：小明" value="'+esc(S.childName)+'">'+
+  '<label>年级</label><select id="suGrade"><option value="3"'+(S.grade===3?" selected":"")+'>三年级</option><option value="4"'+(S.grade===4?" selected":"")+'>四年级</option></select>'+
+  '<label>家长密码 PIN（4-6位数字）</label><input id="suPin" type="password" inputmode="numeric" maxlength="6" placeholder="孩子不知道的数字">'+
+  '<label>再输一次 PIN</label><input id="suPin2" type="password" inputmode="numeric" maxlength="6">'+
+  '<div class="feedback" id="suFb"></div>'+
+  '<button class="btn orange" onclick="doSetup()">设置完成，去设奖励 →</button></div>';
+}
+function doSetup(){
+  const name=document.getElementById("suName").value.trim();
+  const grade=parseInt(document.getElementById("suGrade").value,10);
+  const pin=document.getElementById("suPin").value.trim();
+  const pin2=document.getElementById("suPin2").value.trim();
+  const fb=document.getElementById("suFb");
+  function err(m){ fb.className="feedback bad"; fb.textContent=m; }
+  if(!name) return err("请填写孩子昵称。");
+  if(!/^\d{4,6}$/.test(pin)) return err("PIN 要是 4-6 位数字。");
+  if(pin!==pin2) return err("两次输入的 PIN 不一样，请重新输入。");
+  S.childName=name; S.grade=grade; S.pin=pin; S.setupDone=true; save();
+  parentAuthed=true; view="parent"; render();
+  alert("设置完成！请在家长中心把奖励改成孩子想要的，然后退出家长中心，把手机给孩子。");
+}
+
+/* ---------- 首页闯关地图 ---------- */
+function levelUnlocked(i){ return i===0 || (S.levels[i-1] && S.levels[i-1].passed); }
+function renderHome(){
+  let h=header();
+  h+='<div class="card"><h2>🗺️ 闯关地图</h2><div class="map">';
+  LEVELS.forEach((lv,i)=>{
+    const st=S.levels[i]||{stars:0};
+    const un=levelUnlocked(i);
+    h+='<div class="level'+(un?"":" locked")+'" onclick="'+(un?"startLevel("+i+")":"alert('先通过上一关才能解锁哦！')")+'">'+
+       '<div class="ic">'+(un?lv.icon:"🔒")+'</div><div class="nm">第'+(i+1)+'关 '+lv.name+'</div>'+
+       '<div class="stars">'+"★".repeat(st.stars||0)+"☆".repeat(3-(st.stars||0))+'</div>'+
+       '<div class="muted">'+(st.passed?"已通关 · 最高 "+(st.bestPoints||0)+" 分":"每关5题")+'</div></div>';
+  });
+  h+='</div></div>';
+  h+='<div class="card"><h2>🏅 成就徽章</h2><div class="badgegrid">'+
+     BADGES.map(b=>'<div class="badge'+(S.badges[b.id]?"":" off")+'"><span class="bic">'+b.icon+'</span>'+b.name+'</div>').join("")+
+     '</div></div>';
+  app.innerHTML=h;
+}
+
+/* ---------- 答题流程 ---------- */
+function startLevel(i){
+  const qs=[]; const used=new Set();
+  while(qs.length<5){
+    const q=genQuestion(i,S.grade);
+    if(used.has(q.template) && qs.length<LEVELS[i].templates.length) continue;
+    used.add(q.template); qs.push(q);
+  }
+  session={kind:"level",level:i,qs:qs,idx:0,correct:0,attempts:0,answered:false,ansInput:""};
+  view="play"; render();
+}
+function startDaily(){
+  if(S.daily.doneDates[todayStr()]){ alert("今天的每日一练已经做完啦，明天再来！"); return; }
+  const qs=[];
+  for(let k=0;k<5;k++) qs.push(genQuestion(Math.floor(Math.random()*12),S.grade));
+  session={kind:"daily",level:-1,qs:qs,idx:0,correct:0,attempts:0,answered:false,ansInput:""};
+  view="play"; render();
+}
+function renderPlay(){
+  const q=session.qs[session.idx];
+  const title=session.kind==="daily"?"📅 每日一练":"第"+(session.level+1)+"关 "+LEVELS[session.level].name;
+  app.innerHTML='<div class="card"><div class="topbar"><h2>'+title+'</h2><div class="pill">第 '+(session.idx+1)+' / 5 题</div></div>'+
+  '<div class="progress"><div style="width:'+(session.idx/5*100)+'%"></div></div>'+
+  '<p class="qtext">'+esc(q.q)+'</p>'+
+  '<div id="ansView">'+(session.ansInput||"？")+'</div>'+
+  '<div class="keypad">'+
+    [1,2,3,4,5,6,7,8,9].map(n=>'<button onclick="keyIn(\''+n+'\')">'+n+'</button>').join("")+
+    '<button onclick="keyIn(\'del\')">⌫</button><button onclick="keyIn(\'0\')">0</button><button onclick="keyIn(\'clear\')">清空</button>'+
+  '</div>'+
+  '<div class="feedback" id="playFb"></div>'+
+  '<button class="btn green" id="submitBtn" onclick="submitAns()">提交答案</button>'+
+  '<button class="btn gray" onclick="if(confirm(\'退出这关吗？本次进度不保存。\'))go(\'home\')">退出</button></div>';
+}
+function keyIn(k){
+  if(session.answered) return;
+  if(k==="del") session.ansInput=session.ansInput.slice(0,-1);
+  else if(k==="clear") session.ansInput="";
+  else if(session.ansInput.length<7) session.ansInput+=k;
+  document.getElementById("ansView").textContent=session.ansInput||"？";
+}
+function submitAns(){
+  const q=session.qs[session.idx];
+  const fb=document.getElementById("playFb");
+  if(session.answered){ nextQ(); return; }
+  if(session.ansInput===""){ fb.className="feedback info"; fb.textContent="先输入答案再提交哦。"; return; }
+  const val=parseInt(session.ansInput,10);
+  if(val===q.ans){
+    session.correct++; session.answered=true; sndGood();
+    fb.className="feedback good"; fb.innerHTML="🎉 答对啦！"+esc(q.exp);
+    document.getElementById("submitBtn").textContent=session.idx<4?"下一题 →":"看结果 →";
+  }else{
+    session.attempts++; sndBad();
+    if(session.attempts===1){
+      fb.className="feedback bad"; fb.innerHTML="💡 还不对，再想想。提示："+esc(q.hint);
+      session.ansInput=""; document.getElementById("ansView").textContent="？";
+    }else{
+      session.answered=true;
+      fb.className="feedback bad"; fb.innerHTML="📖 这题先记进错题本，看看讲解："+esc(q.exp);
+      if(!S.wrongBook.some(w=>w.q===q.q))
+        S.wrongBook.push({q:q.q,ans:q.ans,hint:q.hint,exp:q.exp,level:q.level});
+      save();
+      document.getElementById("submitBtn").textContent=session.idx<4?"下一题 →":"看结果 →";
+    }
+  }
+}
+function nextQ(){
+  if(session.idx<4){ session.idx++; session.attempts=0; session.answered=false; session.ansInput=""; render(); }
+  else finishSession();
+}
+function finishSession(){
+  S.sessions++;
+  let earned=0, stars=0, passed=false, note="";
+  if(session.kind==="level"){
+    const i=session.level;
+    const st=S.levels[i]||{stars:0,bestPoints:0,correct:0,total:0,passed:false};
+    st.correct=(st.correct||0)+session.correct; st.total=(st.total||0)+5;
+    passed=session.correct>=3;
+    stars=session.correct>=5?3:session.correct===4?2:session.correct===3?1:0;
+    const pts=session.correct*20;
+    earned=Math.max(0,pts-(st.bestPoints||0));
+    if(pts>(st.bestPoints||0)) st.bestPoints=pts;
+    if(stars>(st.stars||0)) st.stars=stars;
+    if(passed) st.passed=true;
+    S.levels[i]=st;
+    note=passed?"通关成功！":"答对3题才能通关，再试一次吧！";
+    if(earned===0 && passed) note+="（重复闯关只奖励比上次进步的部分）";
+  }else{
+    earned=session.correct*10;
+    const t=todayStr();
+    const y=new Date(Date.now()-864e5);
+    const yStr=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+    S.daily.streak=(S.daily.lastDate===yStr)?S.daily.streak+1:1;
+    S.daily.lastDate=t; S.daily.doneDates[t]=true;
+    passed=session.correct>=3; stars=session.correct>=5?3:session.correct===4?2:session.correct===3?1:0;
+    note="连续打卡 "+S.daily.streak+" 天！";
+  }
+  S.points+=earned; S.totalEarned+=earned;
+  const got=checkBadges(); save();
+  session.result={earned:earned,stars:stars,passed:passed,note:note,badges:got};
+  view="result"; render();
+  if(passed){ sndWin(); confetti(); }
+}
+function renderResult(){
+  const r=session.result;
+  app.innerHTML='<div class="card" style="text-align:center"><div class="big">'+(r.passed?"🎉":"💪")+'</div>'+
+  '<h2>'+(session.kind==="daily"?"每日一练完成":"第"+(session.level+1)+"关")+'</h2>'+
+  '<div class="stars" style="font-size:34px">'+"★".repeat(r.stars)+"☆".repeat(3-r.stars)+'</div>'+
+  '<p class="qtext">答对 '+session.correct+' / 5 题</p>'+
+  '<p class="qtext">获得积分 <b style="color:#ff9f2e">+'+r.earned+'</b>（现在共 '+S.points+' 分）</p>'+
+  '<p class="muted">'+esc(r.note)+'</p>'+
+  (r.badges.length?'<p>🏅 新徽章：'+r.badges.map(b=>b.icon+b.name).join("、")+'</p>':"")+
+  (S.wrongBook.length?'<p class="muted">错题本里有 '+S.wrongBook.length+' 道题，重练攻克每道 +5 分。</p>':"")+
+  '<button class="btn orange" onclick="go(\'home\')">回闯关地图</button>'+
+  (session.kind==="level"?'<button class="btn" onclick="startLevel('+session.level+')">再玩一次本关</button>':"")+
+  '</div>';
+}
+
+/* ---------- 每日一练 ---------- */
+function renderDaily(){
+  const done=!!S.daily.doneDates[todayStr()];
+  app.innerHTML=header()+'<div class="card"><h2>📅 每日一练</h2>'+
+  '<p class="qtext">🔥 连续打卡 '+S.daily.streak+' 天</p>'+
+  '<p class="muted">每天5道混合题，答对1题得10分，每天只能得一次积分，坚持打卡有徽章哦！</p>'+
+  (done?'<button class="btn gray" disabled>今天已完成，明天再来 ✅</button>'
+       :'<button class="btn orange" onclick="startDaily()">开始今天的练习</button>')+
+  '</div>';
+}
+
+/* ---------- 错题本 ---------- */
+let wrongIdx=-1, wrongInput="";
+function renderWrong(){
+  let h=header()+'<div class="card"><h2>📕 错题本（'+S.wrongBook.length+' 道）</h2>';
+  if(!S.wrongBook.length) h+='<p class="muted">没有错题，太棒了！继续闯关吧。</p>';
+  S.wrongBook.forEach((w,i)=>{
+    h+='<div class="row"><div style="flex:1">'+esc(w.q)+'<div class="muted">来自第'+(w.level+1)+'关</div></div>'+
+       '<button class="btn small orange" onclick="retryWrong('+i+')">重练</button></div>';
+  });
+  h+='</div><div id="wrongPlay"></div>';
+  app.innerHTML=h;
+}
+function retryWrong(i){
+  wrongIdx=i; wrongInput="";
+  const w=S.wrongBook[i];
+  document.getElementById("wrongPlay").innerHTML='<div class="card"><h3>重练这道题</h3><p class="qtext">'+esc(w.q)+'</p>'+
+  '<div id="ansView">？</div><div class="keypad">'+
+  [1,2,3,4,5,6,7,8,9].map(n=>'<button onclick="wrongKey(\''+n+'\')">'+n+'</button>').join("")+
+  '<button onclick="wrongKey(\'del\')">⌫</button><button onclick="wrongKey(\'0\')">0</button><button onclick="wrongKey(\'clear\')">清空</button></div>'+
+  '<div class="feedback" id="wrongFb"></div>'+
+  '<button class="btn green" onclick="submitWrong()">提交答案</button></div>';
+  document.getElementById("wrongPlay").scrollIntoView({behavior:"smooth"});
+}
+function wrongKey(k){
+  if(k==="del") wrongInput=wrongInput.slice(0,-1);
+  else if(k==="clear") wrongInput="";
+  else if(wrongInput.length<7) wrongInput+=k;
+  document.getElementById("ansView").textContent=wrongInput||"？";
+}
+function submitWrong(){
+  const w=S.wrongBook[wrongIdx]; if(!w) return;
+  const fb=document.getElementById("wrongFb");
+  if(wrongInput===""){ fb.className="feedback info"; fb.textContent="先输入答案哦。"; return; }
+  if(parseInt(wrongInput,10)===w.ans){
+    S.wrongBook.splice(wrongIdx,1); S.mastered++;
+    S.points+=5; S.totalEarned+=5; checkBadges(); save(); sndWin(); confetti();
+    alert("🎉 攻克错题，+5 分！现在共 "+S.points+" 分。");
+    render();
+  }else{
+    sndBad(); fb.className="feedback bad";
+    fb.innerHTML="💡 还不对。提示："+esc(w.hint)+"<br>讲解："+esc(w.exp);
+  }
+}
+
+/* ---------- 奖励商店 ---------- */
+function renderShop(){
+  let h=header()+'<div class="card"><h2>🎁 奖励商店</h2>'+
+  '<p class="muted">积分够了就申请兑换，家长输入密码确认后才会扣分。</p>';
+  S.rewards.forEach(r=>{
+    const afford=S.points>=r.cost;
+    const pending=S.redemptions.some(x=>x.rewardId===r.id&&x.status==="pending");
+    h+='<div class="row"><div style="flex:1"><b>'+esc(r.name)+'</b><div class="muted">'+r.cost+' 分'+(afford?"":" · 还差 "+(r.cost-S.points)+" 分")+'</div></div>'+
+       (pending?'<span class="pill">等待家长确认</span>'
+               :'<button class="btn small '+(afford?"orange":"gray")+'" onclick="applyRedeem(\''+r.id+'\')">申请兑换</button>')+'</div>';
+  });
+  h+='</div>';
+  const hist=S.redemptions.filter(x=>x.status!=="pending").slice(-5).reverse();
+  if(hist.length){
+    h+='<div class="card"><h3>兑换记录</h3>'+hist.map(x=>'<div class="row"><span>'+esc(x.rewardName)+'（'+x.cost+'分）</span><span>'+(x.status==="approved"?"✅ 已兑换":"❌ 已拒绝")+'</span></div>').join("")+'</div>';
+  }
+  app.innerHTML=h;
+}
+function applyRedeem(id){
+  const r=S.rewards.find(x=>x.id===id); if(!r) return;
+  if(S.points<r.cost){ alert("积分还不够哦，还差 "+(r.cost-S.points)+" 分，继续闯关吧！"); return; }
+  if(!confirm("申请兑换「"+r.name+"」吗？家长确认后会扣 "+r.cost+" 分。")) return;
+  S.redemptions.push({id:"x"+Date.now(),rewardId:r.id,rewardName:r.name,cost:r.cost,status:"pending",ts:Date.now()});
+  save(); alert("已申请！请家长到家长中心确认。"); render();
+}
+
+/* ---------- 家长中心 ---------- */
+function renderParent(){
+  if(!parentAuthed){
+    const locked=Date.now()<S.pinLockUntil;
+    app.innerHTML='<div class="card"><h2>👨‍👩‍👧 家长中心</h2>'+
+    '<p class="muted">请输入家长密码 PIN 进入。'+(locked?"密码输错次数太多，请稍后再试。":"")+'</p>'+
+    '<input id="pinIn" type="password" inputmode="numeric" maxlength="6" placeholder="家长 PIN" '+(locked?"disabled":"")+'>'+
+    '<div class="feedback" id="pinFb"></div>'+
+    '<button class="btn" onclick="checkPin()" '+(locked?"disabled":"")+'>进入家长中心</button></div>';
+    return;
+  }
+  const pending=S.redemptions.filter(x=>x.status==="pending");
+  let h='<div class="topbar"><h1>👨‍👩‍👧 家长中心</h1><div class="pill">🪙 '+S.points+' 分</div></div>';
+  h+='<div class="card"><h3>待确认兑换（'+pending.length+'）</h3>';
+  if(!pending.length) h+='<p class="muted">暂无待确认的兑换申请。</p>';
+  pending.forEach(x=>{
+    h+='<div class="row"><span><b>'+esc(x.rewardName)+'</b>（'+x.cost+'分）</span><span>'+
+       '<button class="btn small green" onclick="decideRedeem(\''+x.id+'\',true)">确认兑换</button>'+
+       '<button class="btn small gray" onclick="decideRedeem(\''+x.id+'\',false)">拒绝</button></span></div>';
+  });
+  h+='</div>';
+  h+='<div class="card"><h3>奖励设置</h3>';
+  S.rewards.forEach((r,i)=>{
+    h+='<div class="row"><input style="flex:2;margin:0" id="rwName'+i+'" value="'+esc(r.name)+'" maxlength="24">'+
+       '<input style="flex:1;margin:0" id="rwCost'+i+'" type="number" min="1" value="'+r.cost+'">'+
+       '<button class="btn small gray" onclick="delReward('+i+')">删</button></div>';
+  });
+  h+='<button class="btn small" onclick="addReward()">＋ 添加奖励</button>'+
+     '<button class="btn orange" onclick="saveRewards()">保存奖励</button></div>';
+  h+='<div class="card"><h3>学习情况</h3>'+
+     '<p class="muted">已通关 '+passedCount()+' / 12 关 · 共得星 '+totalStars()+' 颗 · 累计获得积分 '+S.totalEarned+' · 错题本 '+S.wrongBook.length+' 道 · 已攻克错题 '+S.mastered+' 道 · 连续打卡 '+S.daily.streak+' 天</p>';
+  LEVELS.forEach((lv,i)=>{
+    const st=S.levels[i];
+    if(st&&st.total) h+='<div class="row"><span>第'+(i+1)+'关 '+lv.name+'</span><span>'+Math.round(st.correct/st.total*100)+'%（'+st.correct+'/'+st.total+'）</span></div>';
+  });
+  h+='</div>';
+  h+='<div class="card"><h3>孩子资料</h3>'+
+     '<label>孩子昵称</label><input id="pfName" maxlength="12" value="'+esc(S.childName)+'">'+
+     '<label>年级</label><select id="pfGrade"><option value="3"'+(S.grade===3?" selected":"")+'>三年级</option><option value="4"'+(S.grade===4?" selected":"")+'>四年级</option></select>'+
+     '<button class="btn" onclick="saveProfile()">保存资料</button></div>';
+  h+='<div class="card"><h3>修改家长 PIN</h3>'+
+     '<input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="新 PIN（4-6位数字）">'+
+     '<button class="btn" onclick="changePin()">修改 PIN</button>'+
+     '<h3>积分调整</h3>'+
+     '<input id="adjPts" type="number" placeholder="正数奖励，负数扣除，如 20 或 -10">'+
+     '<button class="btn" onclick="adjustPoints()">调整积分</button></div>';
+  h+='<div class="card"><h3>数据管理</h3>'+
+     '<p class="muted">数据只保存在这台手机里。换手机或删除软件，积分和进度会丢失，请提前和孩子说好。</p>'+
+     '<button class="btn gray" onclick="resetData()">重置全部数据（需 PIN 确认）</button>'+
+     '<button class="btn orange" onclick="parentAuthed=false;go(\'home\')">退出家长中心</button></div>';
+  app.innerHTML=h;
+}
+function checkPin(){
+  const v=document.getElementById("pinIn").value.trim();
+  const fb=document.getElementById("pinFb");
+  if(v===S.pin){ S.pinFails=0; save(); parentAuthed=true; render(); return; }
+  S.pinFails=(S.pinFails||0)+1;
+  if(S.pinFails>=5){ S.pinLockUntil=Date.now()+5*60*1000; S.pinFails=0; save(); render(); return; }
+  save(); sndBad();
+  fb.className="feedback bad"; fb.textContent="PIN 不对，还可以试 "+(5-S.pinFails)+" 次。";
+}
+function decideRedeem(id,ok){
+  const x=S.redemptions.find(r=>r.id===id); if(!x||x.status!=="pending") return;
+  if(ok){
+    if(S.points<x.cost){ alert("积分不够了（现在 "+S.points+" 分），无法确认。"); return; }
+    S.points-=x.cost; x.status="approved";
+    alert("已确认兑换「"+x.rewardName+"」，扣 "+x.cost+" 分，剩余 "+S.points+" 分。记得兑现奖励哦！");
+  }else{ x.status="rejected"; }
+  save(); render();
+}
+function collectRewards(){
+  return S.rewards.map((r,i)=>{
+    const n=document.getElementById("rwName"+i), c=document.getElementById("rwCost"+i);
+    return {id:r.id,name:n?n.value.trim():r.name,cost:c?parseInt(c.value,10):r.cost};
+  });
+}
+function saveRewards(){
+  const list=collectRewards().filter(r=>r.name&&r.cost>0);
+  if(!list.length){ alert("至少保留一个奖励，名称和积分都要填。"); return; }
+  S.rewards=list; save(); alert("奖励已保存！"); render();
+}
+function addReward(){ S.rewards=collectRewards(); S.rewards.push({id:"r"+Date.now(),name:"新奖励",cost:200}); save(); render(); }
+function delReward(i){ S.rewards=collectRewards(); S.rewards.splice(i,1); save(); render(); }
+function saveProfile(){
+  const n=document.getElementById("pfName").value.trim();
+  if(!n){ alert("昵称不能为空。"); return; }
+  S.childName=n; S.grade=parseInt(document.getElementById("pfGrade").value,10); save();
+  alert("资料已保存！");
+}
+function changePin(){
+  const v=document.getElementById("newPin").value.trim();
+  if(!/^\d{4,6}$/.test(v)){ alert("新 PIN 要是 4-6 位数字。"); return; }
+  S.pin=v; save(); alert("PIN 已修改，请记好新 PIN。"); render();
+}
+function adjustPoints(){
+  const v=parseInt(document.getElementById("adjPts").value,10);
+  if(isNaN(v)||v===0){ alert("请输入要调整的积分数。"); return; }
+  S.points=Math.max(0,S.points+v);
+  if(v>0) S.totalEarned+=v;
+  save(); alert("已调整，现在共 "+S.points+" 分。"); render();
+}
+function resetData(){
+  const v=prompt("重置会清空积分、进度、错题和奖励。请输入家长 PIN 确认：");
+  if(v===null) return;
+  if(v!==S.pin){ alert("PIN 不对，已取消重置。"); return; }
+  if(!confirm("确定要重置全部数据吗？这个操作不能恢复。")) return;
+  localStorage.removeItem(STORE_KEY);
+  S=defaultState(); parentAuthed=false; view="home"; render();
+}
+render();
+
+</script>
+</body>
+</html>

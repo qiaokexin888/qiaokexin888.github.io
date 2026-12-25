@@ -6,56 +6,123 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="数学闯关">
-<meta name="theme-color" content="#4a90d9">
+<meta name="theme-color" content="#0b1638">
 <title>数学闯关积分奖励</title>
 <style>
+:root{--accent:#4a90d9;--accent2:#7b5cff;--gold:#ffb400;--ink:#1d2b45}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#dff1ff,#fff7e6);color:#243447;min-height:100vh}
-#app{max-width:560px;margin:0 auto;padding:14px 14px 90px}
-.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(60,110,180,.14);margin-bottom:14px}
-h1{font-size:26px;margin:6px 0}h2{font-size:20px;margin:4px 0 12px}h3{margin:14px 0 8px}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:18px;font-weight:700;background:#4a90d9;color:#fff;margin:10px 0;cursor:pointer}
-.btn:active{transform:scale(.98)}
-.btn.orange{background:#ff9f2e}.btn.green{background:#35b26f}.btn.gray{background:#e8eef5;color:#43536a}
-.btn.small{width:auto;display:inline-block;padding:9px 16px;font-size:15px;margin:4px}
-input,select{width:100%;padding:13px;font-size:18px;border:2px solid #cfdeee;border-radius:12px;margin:6px 0 12px;background:#fff}
-label{font-weight:700}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pill{background:#fff;border-radius:999px;padding:7px 13px;font-weight:800;box-shadow:0 2px 8px rgba(60,110,180,.15);white-space:nowrap}
-.map{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.level{background:#fff;border-radius:16px;padding:14px;box-shadow:0 3px 10px rgba(60,110,180,.13);cursor:pointer;border:3px solid transparent}
-.level.locked{opacity:.45}
-.level .ic{font-size:30px}.level .nm{font-weight:800;margin:4px 0}.stars{color:#ffb400;letter-spacing:2px}
-.qtext{font-size:21px;line-height:1.65;font-weight:600}
-.progress{height:12px;background:#e8eef5;border-radius:99px;overflow:hidden;margin:10px 0}
-.progress>div{height:100%;background:linear-gradient(90deg,#35b26f,#8ed081);transition:width .3s}
-.feedback{border-radius:12px;padding:13px;line-height:1.6;margin:12px 0;display:none}
-.feedback.bad{background:#fff1e5;color:#8a4b00;display:block}
-.feedback.good{background:#e7f8ee;color:#116b3a;display:block}
-.feedback.info{background:#eaf3ff;color:#1d4e89;display:block}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eef2f7}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);min-height:100vh;
+background:
+ radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 82% 8%,#ffe9a8 50%,transparent 51%),
+ radial-gradient(2px 2px at 68% 32%,#fff 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 28% 55%,#cfe6ff 50%,transparent 51%),
+ radial-gradient(2px 2px at 92% 62%,#fff 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 45% 78%,#ffe9a8 50%,transparent 51%),
+ radial-gradient(900px 500px at 85% -10%,rgba(123,92,255,.55),transparent 60%),
+ radial-gradient(800px 480px at -10% 30%,rgba(74,144,217,.5),transparent 60%),
+ linear-gradient(180deg,#0b1638 0%,#14265c 45%,#1d3a7a 100%);
+background-attachment:fixed}
+#app{max-width:560px;margin:0 auto;padding:16px 14px 96px}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(240,246,255,.93));border:1px solid rgba(255,215,130,.65);
+border-radius:22px;padding:20px;box-shadow:0 14px 34px rgba(2,10,40,.45),inset 0 1px 0 #fff;margin-bottom:16px;backdrop-filter:blur(8px)}
+h1{font-size:27px;margin:6px 0;color:#fff;text-shadow:0 2px 14px rgba(90,160,255,.8)}
+.card h1{color:var(--ink);text-shadow:none}
+h2{font-size:21px;margin:4px 0 12px}h3{margin:16px 0 8px}
+.heroSub{color:#ffe9a8;font-weight:800;font-size:15px;letter-spacing:1px}
+.heroName{color:#dbe9ff;font-size:14px;margin-top:2px}
+.avatarBall{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none;
+background:radial-gradient(circle at 32% 28%,#fff8dd,#ffd23e 45%,#ff9f2e);box-shadow:0 0 0 3px rgba(255,215,130,.8),0 8px 22px rgba(255,159,46,.55)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:800;color:#fff;margin:10px 0;cursor:pointer;
+background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 20px rgba(40,90,200,.45),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:scale(.97);box-shadow:0 3px 10px rgba(40,90,200,.4)}
+.btn.orange{background:linear-gradient(135deg,#ffb400,#ff7a1a);box-shadow:0 8px 20px rgba(255,140,20,.5),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn.green{background:linear-gradient(135deg,#2fd47e,#149a5b);box-shadow:0 8px 20px rgba(20,170,100,.45)}
+.btn.gray{background:linear-gradient(180deg,#f2f6fb,#dde7f2);color:#43536a;box-shadow:0 4px 12px rgba(60,90,140,.18)}
+.btn.small{width:auto;display:inline-block;padding:10px 17px;font-size:15px;margin:4px;border-radius:999px}
+.btn:disabled{opacity:.55}
+input,select{width:100%;padding:14px;font-size:18px;border:2px solid #cfdeee;border-radius:14px;margin:6px 0 12px;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,180,0,.22)}
+label{font-weight:800}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.card .topbar{margin-bottom:0}
+.pill{background:linear-gradient(135deg,#fff3cf,#ffd23e);color:#7a4d00;border:1px solid #ffcf5e;border-radius:999px;padding:9px 16px;font-weight:900;
+box-shadow:0 6px 16px rgba(255,180,0,.45);white-space:nowrap;font-size:17px}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.level{position:relative;border-radius:20px;padding:16px 14px;cursor:pointer;border:1px solid rgba(255,215,130,.7);
+background:linear-gradient(160deg,#ffffff,#eef4ff);box-shadow:0 10px 24px rgba(10,30,90,.22);transition:transform .1s;overflow:hidden}
+.level:active{transform:scale(.97)}
+.level.locked{opacity:.5;filter:saturate(.4)}
+.level .ic{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;color:#fff;
+background:radial-gradient(circle at 32% 28%,#bfe0ff,var(--accent) 55%,var(--accent2));box-shadow:0 8px 18px rgba(50,100,220,.45),inset -6px -8px 14px rgba(0,0,60,.25)}
+.level:nth-child(3n) .ic{background:radial-gradient(circle at 32% 28%,#ffe3f1,#ff5d8f 55%,#c2185b)}
+.level:nth-child(3n+1) .ic{background:radial-gradient(circle at 32% 28%,#fff3cf,#ffb400 55%,#ff7a1a)}
+.level .nm{font-weight:900;margin:9px 0 3px;font-size:16px}
+.stars{color:var(--gold);letter-spacing:3px;font-size:18px;text-shadow:0 2px 8px rgba(255,180,0,.6)}
+.qtext{font-size:22px;line-height:1.65;font-weight:650}
+.progress{height:14px;background:#e3ebf7;border-radius:99px;overflow:hidden;margin:10px 0;box-shadow:inset 0 2px 5px rgba(40,80,150,.18)}
+.progress>div{height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb400,#ff7a1a,#ffd23e);transition:width .45s;box-shadow:0 0 12px rgba(255,170,0,.7)}
+.feedback{border-radius:14px;padding:14px;line-height:1.65;margin:12px 0;display:none;font-size:16px}
+.feedback.bad{background:#fff1e5;color:#8a4b00;display:block;border:1px solid #ffd2a8}
+.feedback.good{background:#e7f8ee;color:#116b3a;display:block;border:1px solid #a9e8c4}
+.feedback.info{background:#eaf3ff;color:#1d4e89;display:block;border:1px solid #bcd8fb}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e6eef8}
 .row:last-child{border-bottom:0}
-.muted{color:#718096;font-size:14px;line-height:1.6}
-.big{font-size:34px;font-weight:900}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -2px 14px rgba(0,0,0,.1);display:flex;z-index:9}
-.nav button{flex:1;border:0;background:#fff;padding:10px 2px 12px;font-size:13px;font-weight:700;color:#5a6b82;cursor:pointer}
-.nav button.on{color:#4a90d9}
-.nav .nic{display:block;font-size:21px}
-.badgegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center}
-.badge{padding:9px 2px;border-radius:12px;background:#f4f8fc;font-size:11px}
-.badge.off{opacity:.35;filter:grayscale(1)}
-.badge .bic{font-size:24px;display:block}
-.confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:99;animation:fall 2.2s ease-in forwards}
-@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.7}}
-.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}
-.keypad button{padding:15px;font-size:22px;font-weight:800;border:0;border-radius:13px;background:#eef5fc;cursor:pointer}
-.keypad button:active{background:#d7e9fa}
-#ansView{font-size:30px;font-weight:900;text-align:center;min-height:48px;border:2px dashed #b9d2ec;border-radius:13px;padding:6px;background:#fbfdff}
+.muted{color:#5d6f8a;font-size:14px;line-height:1.65}
+.big{font-size:40px;font-weight:900}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;background:rgba(10,22,56,.92);backdrop-filter:blur(12px);
+border-top:1px solid rgba(255,215,130,.45);box-shadow:0 -8px 26px rgba(0,0,30,.45)}
+.nav button{flex:1;border:0;background:transparent;padding:9px 2px 12px;font-size:13px;font-weight:800;color:#a9bde0;cursor:pointer}
+.nav button.on{color:#ffd23e}
+.nav .nic{display:block;font-size:22px}
+.badgegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;text-align:center}
+.badge{padding:11px 2px;border-radius:16px;font-size:11px;font-weight:800;color:#7a4d00;
+background:linear-gradient(160deg,#fff8dd,#ffe9a8);border:1px solid #ffd76a;box-shadow:0 6px 14px rgba(255,180,0,.35)}
+.badge.off{opacity:.38;filter:grayscale(1);box-shadow:none}
+.badge .bic{font-size:27px;display:block;margin-bottom:3px}
+.confetti{position:fixed;top:-16px;z-index:99;pointer-events:none;animation:fall 2.4s ease-in forwards;font-size:20px;color:#ffd23e;text-shadow:0 0 10px rgba(255,200,0,.9)}
+@keyframes fall{to{transform:translateY(108vh) rotate(540deg);opacity:.75}}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.keypad button{padding:16px;font-size:23px;font-weight:900;border:1px solid #d7e4f4;border-radius:16px;cursor:pointer;color:var(--ink);
+background:linear-gradient(180deg,#ffffff,#eaf2fd);box-shadow:0 5px 12px rgba(50,90,160,.16)}
+.keypad button:active{background:#ffe9a8;transform:scale(.96)}
+#ansView{font-size:34px;font-weight:900;text-align:center;min-height:58px;border:2px dashed #ffcf5e;border-radius:16px;padding:8px;background:linear-gradient(180deg,#fffdf4,#fff6da);color:#7a4d00}
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+background:radial-gradient(700px 420px at 50% 18%,rgba(123,92,255,.65),transparent 65%),linear-gradient(180deg,#0b1638,#1d3a7a);transition:opacity .6s}
+#splash .sAvatar{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:62px;
+background:radial-gradient(circle at 32% 28%,#fff8dd,#ffd23e 45%,#ff9f2e);box-shadow:0 0 0 4px rgba(255,215,130,.85),0 0 60px rgba(255,180,0,.75);animation:floaty 2.2s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+#splash h1{font-size:32px;margin:20px 0 6px}
+#splash .sSub{color:#ffe9a8;font-weight:800;letter-spacing:3px}
+#splash .sTap{color:#a9bde0;margin-top:34px;font-size:14px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.pickRow{display:flex;gap:9px;flex-wrap:wrap;margin:8px 0 14px}
+.pick{width:52px;height:52px;border-radius:50%;border:3px solid #d7e4f4;background:#fff;font-size:27px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pick.on{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,180,0,.3);transform:scale(1.08)}
+.dot{width:44px;height:44px;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.dot.on{box-shadow:0 0 0 4px rgba(255,180,0,.75)}
+.reportGrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:10px 0}
+.stat{border-radius:18px;padding:15px;text-align:center;background:linear-gradient(160deg,#f4f9ff,#e7f0ff);border:1px solid #cfe1f8}
+.stat .v{font-size:30px;font-weight:900;color:#17457e}
+.stat .k{font-size:13px;color:#5d6f8a;font-weight:800;margin-top:2px}
+.stat.gold{background:linear-gradient(160deg,#fff8dd,#ffe9a8);border-color:#ffd76a}.stat.gold .v{color:#7a4d00}
+.modal{position:fixed;inset:0;z-index:150;background:rgba(5,12,38,.72);display:flex;align-items:center;justify-content:center;padding:22px}
+.modalBox{background:linear-gradient(165deg,#fffdf4,#fff1cf);border:2px solid #ffd76a;border-radius:26px;padding:30px 24px;text-align:center;max-width:360px;width:100%;
+box-shadow:0 24px 60px rgba(0,0,0,.5);animation:popIn .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popIn{from{transform:scale(.6);opacity:0}}
+.modalBox .mIcon{font-size:74px;filter:drop-shadow(0 10px 22px rgba(255,170,0,.65))}
+.starPop{display:inline-block;animation:starPop .6s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes starPop{from{transform:scale(0) rotate(-50deg);opacity:0}}
+.flyStar{position:fixed;z-index:120;font-size:26px;pointer-events:none;color:#ffd23e;text-shadow:0 0 12px rgba(255,200,0,1);transition:all .8s cubic-bezier(.3,-.2,.4,1)}
+#certImg{width:100%;border-radius:18px;border:1px solid #ffd76a;box-shadow:0 14px 34px rgba(120,80,0,.35);margin-top:12px}
+@media(max-width:380px){.badgegrid{grid-template-columns:repeat(5,1fr);gap:6px}.level .nm{font-size:15px}h1{font-size:24px}}
 </style>
 </head>
 <body>
-<div style="max-width:560px;margin:10px auto 0;padding:10px 14px;background:#fff3d6;border:1px solid #ffd98a;border-radius:12px;color:#7a5410;font-size:14px;line-height:1.5;text-align:center">试用版 · 正式版可按孩子科目、年级和弱项定制<br>进度保存在本机浏览器，清理浏览器数据会丢失</div>
+<div style="max-width:560px;margin:12px auto 0;padding:11px 14px;background:linear-gradient(135deg,rgba(255,243,207,.97),rgba(255,233,168,.97));border:1px solid #ffd76a;border-radius:16px;color:#7a5410;font-size:14px;line-height:1.55;text-align:center;box-shadow:0 8px 20px rgba(0,0,30,.35)">✦ 试用版 · 正式版按孩子科目、年级和弱项专属定制 ✦<br>进度保存在本机浏览器，清理浏览器数据会丢失</div>
+<div id="splashRoot"></div>
+<div id="modalRoot"></div>
 <div id="app"></div>
 <nav class="nav" id="nav" style="display:none"></nav>
 <script>
@@ -69,6 +136,8 @@ const CONFIG = {
   title: "数学闯关积分奖励",
   childName: "",
   grade: 0,
+  avatar: "🚀",
+  theme: "blue",
   rewards: [
     { name: "多看20分钟动画片", cost: 100 },
     { name: "选一本喜欢的书", cost: 150 },
@@ -88,13 +157,15 @@ function defaultState(){
     wrongBook:[],         // {q,ans,hint,exp,level}
     rewards:JSON.parse(JSON.stringify(CONFIG.rewards)).map((r,i)=>({id:"r"+i,name:r.name,cost:r.cost})),
     redemptions:[],       // {id,rewardName,cost,status,ts}
-    badges:{}, pinFails:0, pinLockUntil:0, sessions:0, mastered:0
+    badges:{}, pinFails:0, pinLockUntil:0, sessions:0, mastered:0,
+    avatar:CONFIG.avatar||"🚀", theme:CONFIG.theme||"blue", history:[]
   };
 }
 let S;
 try{ S = JSON.parse(localStorage.getItem(STORE_KEY)) || defaultState(); }
 catch(e){ S = defaultState(); }
-if(!S.levels) S = Object.assign(defaultState(), S);
+S = Object.assign(defaultState(), S);
+if(!Array.isArray(S.history)) S.history=[];
 function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -115,14 +186,24 @@ function sndGood(){ beep(660,.15); setTimeout(()=>beep(880,.2),120); }
 function sndBad(){ beep(220,.25,"triangle"); }
 function sndWin(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*140)); }
 function confetti(){
-  const colors=["#ff9f2e","#4a90d9","#35b26f","#ff5d8f","#ffd23e"];
-  for(let i=0;i<50;i++){
+  const glyphs=["✦","★","✧","⭐"];
+  for(let i=0;i<56;i++){
     const d=document.createElement("div"); d.className="confetti";
+    d.textContent=glyphs[i%glyphs.length];
     d.style.left=Math.random()*100+"vw";
-    d.style.background=colors[i%colors.length];
-    d.style.animationDelay=(Math.random()*.5)+"s";
+    d.style.fontSize=(14+Math.random()*20)+"px";
+    d.style.animationDelay=(Math.random()*.55)+"s";
     document.body.appendChild(d);
-    setTimeout(()=>d.remove(),3000);
+    setTimeout(()=>d.remove(),3300);
+  }
+}
+function starBurst(){
+  for(let i=0;i<10;i++){
+    const d=document.createElement("div"); d.className="flyStar"; d.textContent="★";
+    d.style.left=(42+Math.random()*16)+"vw"; d.style.top="52vh"; d.style.opacity="1";
+    document.body.appendChild(d);
+    requestAnimationFrame(()=>{ d.style.left=(8+Math.random()*84)+"vw"; d.style.top=(4+Math.random()*22)+"vh"; d.style.opacity="0"; d.style.fontSize="12px"; });
+    setTimeout(()=>d.remove(),900);
   }
 }
 
@@ -263,11 +344,120 @@ function nextReward(){
   return sorted.find(r=>r.cost>S.points) || null;
 }
 
+
+/* ---------- 主题与专属形象 ---------- */
+const THEMES={
+  blue:{name:"星空蓝",a:"#4a90d9",b:"#7b5cff"},
+  purple:{name:"梦幻紫",a:"#9b5cff",b:"#ff5d8f"},
+  pink:{name:"樱花粉",a:"#ff5d8f",b:"#ffb400"},
+  green:{name:"森林绿",a:"#1fae6b",b:"#2bb3c0"},
+  orange:{name:"活力橙",a:"#ff8a1a",b:"#ff3d68"}
+};
+const AVATARS=["🚀","🦊","🐼","🦁","🐰","🦄","🤖","🐯"];
+function applyTheme(){
+  const t=THEMES[S.theme]||THEMES.blue;
+  document.documentElement.style.setProperty("--accent",t.a);
+  document.documentElement.style.setProperty("--accent2",t.b);
+}
+let pickAvatar=null, pickTheme=null;
+function pickerHTML(){
+  const av=pickAvatar||S.avatar||"🚀", th=pickTheme||S.theme||"blue";
+  return '<label>选一个专属头像</label><div class="pickRow">'+
+    AVATARS.map(a=>'<button type="button" class="pick'+(a===av?" on":"")+'" onclick="pickAv(\''+a+'\')">'+a+'</button>').join("")+'</div>'+
+    '<label>选一个主题色</label><div class="pickRow">'+
+    Object.keys(THEMES).map(k=>'<button type="button" title="'+THEMES[k].name+'" class="dot'+(k===th?" on":"")+'" style="background:linear-gradient(135deg,'+THEMES[k].a+','+THEMES[k].b+')" onclick="pickTh(\''+k+'\')"></button>').join("")+
+    '</div>';
+}
+function pickAv(a){ pickAvatar=a; render(); }
+function pickTh(k){ pickTheme=k; const t=THEMES[k]; document.documentElement.style.setProperty("--accent",t.a); document.documentElement.style.setProperty("--accent2",t.b); render(); }
+function showSplash(){
+  const root=document.getElementById("splashRoot");
+  const name=S.setupDone&&S.childName?esc(S.childName)+"的专属学习星球":esc(CONFIG.title);
+  root.innerHTML='<div id="splash" onclick="hideSplash()"><div class="sAvatar">'+esc(S.avatar||"🚀")+'</div>'+
+    '<h1>'+name+'</h1><div class="sSub">✦ 专 属 定 制 ✦</div>'+
+    '<div class="sTap">轻点任意处进入</div></div>';
+  setTimeout(hideSplash,2400);
+}
+function hideSplash(){
+  const el=document.getElementById("splash"); if(!el) return;
+  el.style.opacity="0"; setTimeout(()=>{ el.remove(); },650);
+}
+function showBadgeModal(list){
+  if(!list||!list.length) return;
+  const b=list[0];
+  document.getElementById("modalRoot").innerHTML='<div class="modal" onclick="closeBadgeModal()"><div class="modalBox">'+
+    '<div class="muted" style="font-weight:900;letter-spacing:2px">✦ 新 徽 章 解 锁 ✦</div>'+
+    '<div class="mIcon">'+b.icon+'</div><h2>'+esc(b.name)+'</h2>'+
+    '<p class="muted">'+esc(S.childName)+' 又前进了一步，太棒啦！</p>'+
+    '<button class="btn orange">收下徽章</button></div></div>';
+  confetti();
+}
+function closeBadgeModal(){ document.getElementById("modalRoot").innerHTML=""; }
+function countUpPoints(){
+  document.querySelectorAll("[data-count]").forEach(el=>{
+    const target=parseInt(el.getAttribute("data-count"),10)||0;
+    const t0=performance.now(), dur=700;
+    function step(t){ const p=Math.min(1,(t-t0)/dur); el.textContent=Math.round(target*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+}
+/* ---------- 学习报告数据 ---------- */
+function weekStats(){
+  const days=new Set(); let ans=0, cor=0;
+  const cutoff=Date.now()-6*864e5;
+  (S.history||[]).forEach(h=>{
+    const d=new Date(h.ts);
+    if(h.ts>=cutoff){ days.add(d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()); ans+=h.total||0; cor+=h.correct||0; }
+  });
+  Object.keys(S.daily.doneDates||{}).forEach(k=>{ /* 打卡日并入练习天数 */ });
+  let weak=null, weakRate=2;
+  LEVELS.forEach((lv,i)=>{ const st=S.levels[i]; if(st&&st.total>=5){ const r=st.correct/st.total; if(r<weakRate){ weakRate=r; weak={i:i,name:lv.name,rate:Math.round(r*100)}; } } });
+  return {days:days.size, ans:ans, cor:cor, rate:ans?Math.round(cor/ans*100):0, weak:weak};
+}
+function makeCertificate(){
+  const c=document.createElement("canvas"); c.width=900; c.height=1200;
+  const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,0,1200); g.addColorStop(0,"#0b1638"); g.addColorStop(.55,"#1d3a7a"); g.addColorStop(1,"#2a4f9e");
+  x.fillStyle=g; x.fillRect(0,0,900,1200);
+  for(let i=0;i<130;i++){ x.fillStyle="rgba(255,255,255,"+(0.35+Math.random()*0.65)+")"; x.beginPath(); x.arc(Math.random()*900,Math.random()*1200,Math.random()*2.2+0.6,0,7); x.fill(); }
+  x.strokeStyle="#ffd76a"; x.lineWidth=6; x.strokeRect(36,36,828,1128);
+  x.strokeStyle="rgba(255,215,106,.45)"; x.lineWidth=2; x.strokeRect(56,56,788,1088);
+  x.textAlign="center";
+  x.fillStyle="#ffe9a8"; x.font="700 34px sans-serif"; x.fillText("✦ 专 属 学 习 星 球 ✦",450,140);
+  x.font="110px sans-serif"; x.fillText(S.avatar||"🚀",450,290);
+  x.fillStyle="#ffffff"; x.font="900 64px sans-serif"; x.fillText((S.childName||"小朋友")+"的成就证书",450,400);
+  x.fillStyle="#dbe9ff"; x.font="30px sans-serif";
+  x.fillText((S.grade===4?"四年级":"三年级")+" · 数学闯关",450,455);
+  const w=weekStats();
+  const rows=[["已通关",passedCount()+" / 12 关"],["星星总数","★ "+totalStars()+" 颗"],["当前积分","🪙 "+S.points+" 分"],["连续打卡","🔥 "+S.daily.streak+" 天"],["攻克错题",S.mastered+" 道"],["本周正确率",w.ans?w.rate+"%":"—"]];
+  rows.forEach((r,i)=>{
+    const cx=225+(i%2)*450, cy=560+Math.floor(i/2)*150;
+    x.fillStyle="rgba(255,255,255,.12)"; x.beginPath();
+    if(x.roundRect) x.roundRect(cx-185,cy-62,370,118,24); else x.rect(cx-185,cy-62,370,118);
+    x.fill();
+    x.fillStyle="#ffe9a8"; x.font="700 26px sans-serif"; x.fillText(r[0],cx,cy-14);
+    x.fillStyle="#ffffff"; x.font="900 44px sans-serif"; x.fillText(r[1],cx,cy+40);
+  });
+  const got=BADGES.filter(b=>S.badges[b.id]);
+  x.fillStyle="#ffe9a8"; x.font="700 30px sans-serif";
+  x.fillText(got.length?("已获得徽章 "+got.length+" 枚"):"徽章正在路上，加油！",450,1050);
+  if(got.length){ x.font="52px sans-serif"; x.fillText(got.map(b=>b.icon).join(" "),450,1120); }
+  const d=new Date();
+  x.fillStyle="#a9bde0"; x.font="24px sans-serif";
+  x.fillText(d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日",450,1160);
+  const url=c.toDataURL("image/png");
+  const box=document.getElementById("certBox");
+  if(box) box.innerHTML='<img id="certImg" src="'+url+'" alt="成就证书"><p class="muted" style="text-align:center">长按图片保存到相册，就可以发朋友圈啦</p>'+
+    '<a class="btn orange" style="text-align:center;text-decoration:none" download="'+esc(S.childName)+'的成就证书.png" href="'+url+'">保存证书图片</a>';
+  return url;
+}
+
 /* ---------- 界面路由 ---------- */
 const app=document.getElementById("app"), nav=document.getElementById("nav");
 let view="home", session=null, parentAuthed=false;
 function render(){
   document.title=CONFIG.title;
+  applyTheme();
   if(!S.setupDone){ nav.style.display="none"; renderSetup(); return; }
   nav.style.display="flex";
   const tabs=[["home","🏠","闯关"],["daily","📅","每日一练"],["wrong","📕","错题本"],["shop","🎁","奖励商店"],["parent","👨‍👩‍👧","家长中心"]];
@@ -280,13 +470,16 @@ function render(){
   else if(view==="play") renderPlay();
   else if(view==="result") renderResult();
   window.scrollTo(0,0);
+  countUpPoints();
 }
 function go(v){ view=v; if(v!=="parent") parentAuthed=false; render(); }
 function header(){
   const nr=nextReward();
-  return '<div class="topbar"><div><h1>'+esc(CONFIG.title)+'</h1><div class="muted">'+esc(S.childName)+' · '+(S.grade===4?"四年级":"三年级")+'</div></div>'+
-  '<div class="pill">🪙 '+S.points+' 分</div></div>'+
-  (nr?'<div class="card"><b>下一个奖励：'+esc(nr.name)+'</b><div class="progress"><div style="width:'+Math.min(100,Math.round(S.points/nr.cost*100))+'%"></div></div><div class="muted">还差 '+(nr.cost-S.points)+' 分，加油！</div></div>'
+  return '<div class="topbar"><div style="display:flex;gap:12px;align-items:center"><div class="avatarBall">'+esc(S.avatar||"🚀")+'</div><div>'+
+  '<div class="heroSub">✦ 专属学习星球 ✦</div><h1 style="margin:2px 0">'+esc(S.childName)+'的星球</h1>'+
+  '<div class="heroName">'+(S.grade===4?"四年级":"三年级")+' · 已通关 '+passedCount()+'/12 关 · ★ '+totalStars()+'</div></div></div>'+
+  '<div class="pill">🪙 <span data-count="'+S.points+'">'+S.points+'</span> 分</div></div>'+
+  (nr?'<div class="card"><b>🎁 下一个奖励：'+esc(nr.name)+'</b><div class="progress"><div style="width:'+Math.min(100,Math.round(S.points/nr.cost*100))+'%"></div></div><div class="muted">还差 '+(nr.cost-S.points)+' 分就能兑换，加油！</div></div>'
       :'<div class="card"><b>🎉 积分已经够换所有奖励啦，去奖励商店看看吧！</b></div>');
 }
 
@@ -311,7 +504,8 @@ function doSetup(){
   if(!name) return err("请填写孩子昵称。");
   if(!/^\d{4,6}$/.test(pin)) return err("PIN 要是 4-6 位数字。");
   if(pin!==pin2) return err("两次输入的 PIN 不一样，请重新输入。");
-  S.childName=name; S.grade=grade; S.pin=pin; S.setupDone=true; save();
+  S.childName=name; S.grade=grade; S.pin=pin; S.setupDone=true;
+  if(pickAvatar) S.avatar=pickAvatar; if(pickTheme) S.theme=pickTheme; pickAvatar=null; pickTheme=null; save();
   parentAuthed=true; view="parent"; render();
   alert("设置完成！请在家长中心把奖励改成孩子想要的，然后退出家长中心，把手机给孩子。");
 }
@@ -383,7 +577,7 @@ function submitAns(){
   if(session.ansInput===""){ fb.className="feedback info"; fb.textContent="先输入答案再提交哦。"; return; }
   const val=parseInt(session.ansInput,10);
   if(val===q.ans){
-    session.correct++; session.answered=true; sndGood();
+    session.correct++; session.answered=true; sndGood(); starBurst();
     fb.className="feedback good"; fb.innerHTML="🎉 答对啦！"+esc(q.exp);
     document.getElementById("submitBtn").textContent=session.idx<4?"下一题 →":"看结果 →";
   }else{
@@ -433,18 +627,22 @@ function finishSession(){
     note="连续打卡 "+S.daily.streak+" 天！";
   }
   S.points+=earned; S.totalEarned+=earned;
+  S.history.push({ts:Date.now(),kind:session.kind,correct:session.correct,total:5});
+  if(S.history.length>400) S.history=S.history.slice(-400);
   const got=checkBadges(); save();
   session.result={earned:earned,stars:stars,passed:passed,note:note,badges:got};
   view="result"; render();
   if(passed){ sndWin(); confetti(); }
+  if(got.length) setTimeout(()=>showBadgeModal(got),650);
 }
 function renderResult(){
   const r=session.result;
   app.innerHTML='<div class="card" style="text-align:center"><div class="big">'+(r.passed?"🎉":"💪")+'</div>'+
   '<h2>'+(session.kind==="daily"?"每日一练完成":"第"+(session.level+1)+"关")+'</h2>'+
-  '<div class="stars" style="font-size:34px">'+"★".repeat(r.stars)+"☆".repeat(3-r.stars)+'</div>'+
+  '<div class="stars" style="font-size:46px">'+[0,1,2].map(i=>'<span class="starPop" style="animation-delay:'+(i*0.22)+'s">'+(i<r.stars?"★":"☆")+'</span>').join("")+'</div>'+
+  '<p class="qtext" style="color:#b97a00">'+(session.correct>=5?"太厉害了，满分小天才！":session.correct===4?"非常棒，只差一点点满分！":session.correct===3?"通关啦，继续加油！":"没关系，错题本里练一练就会了！")+'</p>'+
   '<p class="qtext">答对 '+session.correct+' / 5 题</p>'+
-  '<p class="qtext">获得积分 <b style="color:#ff9f2e">+'+r.earned+'</b>（现在共 '+S.points+' 分）</p>'+
+  '<p class="qtext">获得积分 <b style="color:#ff7a1a">+<span data-count="'+r.earned+'">'+r.earned+'</span></b>（现在共 '+S.points+' 分）</p>'+
   '<p class="muted">'+esc(r.note)+'</p>'+
   (r.badges.length?'<p>🏅 新徽章：'+r.badges.map(b=>b.icon+b.name).join("、")+'</p>':"")+
   (S.wrongBook.length?'<p class="muted">错题本里有 '+S.wrongBook.length+' 道题，重练攻克每道 +5 分。</p>':"")+
@@ -563,6 +761,14 @@ function renderParent(){
   });
   h+='<button class="btn small" onclick="addReward()">＋ 添加奖励</button>'+
      '<button class="btn orange" onclick="saveRewards()">保存奖励</button></div>';
+  const w=weekStats();
+  h+='<div class="card"><h3>📊 学习报告（近7天）</h3><div class="reportGrid">'+
+     '<div class="stat"><div class="v">'+w.days+' 天</div><div class="k">练习天数</div></div>'+
+     '<div class="stat"><div class="v">'+w.ans+' 题</div><div class="k">答题数</div></div>'+
+     '<div class="stat gold"><div class="v">'+(w.ans?w.rate+"%":"—")+'</div><div class="k">正确率</div></div>'+
+     '<div class="stat gold"><div class="v">🔥 '+S.daily.streak+' 天</div><div class="k">连续打卡</div></div></div>'+
+     '<p class="muted">'+(w.weak?("相对薄弱：第"+(w.weak.i+1)+"关「"+esc(w.weak.name)+"」正确率 "+w.weak.rate+"%，可以陪孩子重练这一关和错题本。"):"暂时没有明显薄弱关卡，继续保持！")+'</p>'+
+     '<button class="btn orange" onclick="makeCertificate()">生成成就证书图（可发朋友圈）</button><div id="certBox"></div></div>';
   h+='<div class="card"><h3>学习情况</h3>'+
      '<p class="muted">已通关 '+passedCount()+' / 12 关 · 共得星 '+totalStars()+' 颗 · 累计获得积分 '+S.totalEarned+' · 错题本 '+S.wrongBook.length+' 道 · 已攻克错题 '+S.mastered+' 道 · 连续打卡 '+S.daily.streak+' 天</p>';
   LEVELS.forEach((lv,i)=>{
@@ -573,6 +779,7 @@ function renderParent(){
   h+='<div class="card"><h3>孩子资料</h3>'+
      '<label>孩子昵称</label><input id="pfName" maxlength="12" value="'+esc(S.childName)+'">'+
      '<label>年级</label><select id="pfGrade"><option value="3"'+(S.grade===3?" selected":"")+'>三年级</option><option value="4"'+(S.grade===4?" selected":"")+'>四年级</option></select>'+
+     pickerHTML()+
      '<button class="btn" onclick="saveProfile()">保存资料</button></div>';
   h+='<div class="card"><h3>修改家长 PIN</h3>'+
      '<input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="新 PIN（4-6位数字）">'+
@@ -620,7 +827,8 @@ function delReward(i){ S.rewards=collectRewards(); S.rewards.splice(i,1); save()
 function saveProfile(){
   const n=document.getElementById("pfName").value.trim();
   if(!n){ alert("昵称不能为空。"); return; }
-  S.childName=n; S.grade=parseInt(document.getElementById("pfGrade").value,10); save();
+  S.childName=n; S.grade=parseInt(document.getElementById("pfGrade").value,10);
+  if(pickAvatar) S.avatar=pickAvatar; if(pickTheme) S.theme=pickTheme; pickAvatar=null; pickTheme=null; save(); render();
   alert("资料已保存！");
 }
 function changePin(){
@@ -644,6 +852,7 @@ function resetData(){
   S=defaultState(); parentAuthed=false; view="home"; render();
 }
 render();
+showSplash();
 
 </script>
 </body>
